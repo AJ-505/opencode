@@ -1,5 +1,5 @@
 /** @jsxImportSource @opentui/solid */
-import { InputRenderable, type RGBA } from "@opentui/core"
+import { InputRenderable, ScrollBoxRenderable, TextRenderable, type RGBA, type Renderable } from "@opentui/core"
 import { testRender } from "@opentui/solid"
 import { expect, test } from "bun:test"
 import { mkdir } from "node:fs/promises"
@@ -243,6 +243,26 @@ test("reveals a focus target that arrives below the viewport", async () => {
     select.app.renderer.destroy()
   }
 })
+
+test("mounts only a window of a long option list", async () => {
+  await using tmp = await tmpdir()
+  const options = Array.from({ length: 400 }, (_, index) => ({ title: `Item ${index}`, value: `item-${index}` }))
+  const select = await mountSelect(tmp.path, options)
+  try {
+    await select.app.waitForFrame((frame) => frame.includes("Item 0"))
+    const scroll = descendants(select.app.renderer.root).find((node) => node instanceof ScrollBoxRenderable)
+    expect(scroll).toBeDefined()
+    const mounted = descendants(scroll!).filter((node) => node instanceof TextRenderable)
+    expect(mounted.length).toBeGreaterThan(0)
+    expect(mounted.length).toBeLessThan(400)
+  } finally {
+    select.app.renderer.destroy()
+  }
+})
+
+function descendants(root: Renderable): Renderable[] {
+  return root.getChildren().flatMap((item) => [item, ...descendants(item)])
+}
 
 test("budgets option content for constrained and full-width large dialogs", () => {
   expect(dialogSelectContentWidth(Math.min(dialogWidth("large"), 62 - 2)) - 7).toBe(41)

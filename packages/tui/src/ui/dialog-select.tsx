@@ -251,13 +251,47 @@ export function DialogSelect<T>(props: DialogSelectProps<T>) {
     )
   })
 
-  const rows = createMemo(() => {
-    const headers = grouped().reduce((acc, [category], i) => {
-      if (!category) return acc
-      return acc + (i > 0 ? 2 : 1)
-    }, 0)
-    return flat().reduce((acc, option) => acc + 1 + (option.details?.length ?? 0), headers)
+  type Row =
+    | { kind: "category"; title: string; first: boolean }
+    | { kind: "option"; option: DialogSelectOption<T>; index: number; category?: string }
+
+  const rowModel = createMemo<Row[]>(() => {
+    const result: Row[] = []
+    let index = 0
+    grouped().forEach(([category, options], group) => {
+      if (category) result.push({ kind: "category", title: category, first: group === 0 })
+      for (const option of options) result.push({ kind: "option", option, index: index++, category })
+    })
+    return result
   })
+  const rowHeights = createMemo(() =>
+    rowModel().map((row) =>
+      row.kind === "category" ? (row.first ? 1 : 2) : 1 + (row.option.details?.length ?? 0),
+    ),
+  )
+  const rowOffsets = createMemo(() => {
+    const offsets: number[] = []
+    let offset = 0
+    for (const height of rowHeights()) {
+      offsets.push(offset)
+      offset += height
+    }
+    return offsets
+  })
+  const contentHeight = createMemo(() => {
+    const heights = rowHeights()
+    const offsets = rowOffsets()
+    const last = heights.length - 1
+    return last < 0 ? 0 : offsets[last] + heights[last]
+  })
+  const optionRows = createMemo(() => {
+    const result: number[] = []
+    rowModel().forEach((row, index) => {
+      if (row.kind === "option") result[row.index] = index
+    })
+    return result
+  })
+  const rows = createMemo(() => rowHeights().reduce((total, height) => total + height, 0))
 
   const dimensions = useTerminalDimensions()
   const limit = createMemo(() => Math.floor(dimensions().height / 2) - 6)
@@ -269,13 +303,47 @@ export function DialogSelect<T>(props: DialogSelectProps<T>) {
     dialogSelectContentWidth(Math.min(dialogWidth(dialog.size), dimensions().width)),
   )
   const [moreBelow, setMoreBelow] = createSignal(false)
+  const [viewport, setViewport] = createSignal({ top: 0, height: 0 })
   // At the bottom of the list the "…" row hands its row back to the list, so the dialog keeps its height.
   const ellipsis = () => overflows() && moreBelow()
   const height = createMemo(() => Math.min(rows(), limit()) - (ellipsis() ? 1 : 0))
-  function updateMoreBelow() {
+  function updateViewport() {
     if (!scroll || scroll.isDestroyed) return
-    setMoreBelow(scroll.scrollTop + scroll.viewport.height < scroll.scrollHeight)
+    const top = scroll.scrollTop
+    const height = scroll.viewport.height
+    setViewport((previous) => (previous.top === top && previous.height === height ? previous : { top, height }))
+    setMoreBelow(top + height < scroll.scrollHeight)
   }
+
+  const WINDOW_ROWS = 24
+  const windowRange = createMemo(() => {
+    const offsets = rowOffsets()
+    const heights = rowHeights()
+    const total = offsets.length
+    if (total === 0) return { start: 0, end: 0 }
+    const { top, height } = viewport()
+    const viewportEnd = top + Math.max(height, 1)
+    const firstVisible = offsets.findIndex((offset, index) => offset + heights[index] > top)
+    const first = firstVisible === -1 ? total - 1 : firstVisible
+    let last = first
+    while (last + 1 < total && offsets[last + 1] < viewportEnd) last++
+    return {
+      start: Math.max(0, first - WINDOW_ROWS),
+      end: Math.min(total, last + WINDOW_ROWS + 1),
+    }
+  })
+  const windowRows = createMemo(() => {
+    const { start, end } = windowRange()
+    return rowModel().slice(start, end)
+  })
+  const topSpacer = createMemo(() => rowOffsets()[windowRange().start] ?? 0)
+  const bottomSpacer = createMemo(() => {
+    const { end } = windowRange()
+    if (end === 0) return 0
+    const offsets = rowOffsets()
+    const heights = rowHeights()
+    return Math.max(0, contentHeight() - (offsets[end - 1] + heights[end - 1]))
+  })
 
   const selected = createMemo(() => flat()[store.selected])
   const detailView = () => {
@@ -431,34 +499,16 @@ export function DialogSelect<T>(props: DialogSelectProps<T>) {
 
   function scrollToSelection(center: boolean) {
     if (!scroll) return
-    let remaining = store.selected
-    let index = 0
-    // Locate the row by position because a unique renderable ID cannot currently be ensured.
-    for (const [category, options] of grouped()) {
-      if (category) index++
-      if (remaining < options.length) {
-        index += remaining
-        break
-      }
-      index += options.length
-      remaining -= options.length
-    }
-    const target = scroll.getChildren()[index]
-    if (!target) return
-    const y = target.y - scroll.y
+    const row = optionRows()[store.selected]
+    if (row === undefined) return
+    const y = rowOffsets()[row] - scroll.scrollTop
     if (center) {
-      const centerOffset = Math.floor(scroll.height / 2)
-      scroll.scrollBy(y - centerOffset)
-    } else {
-      if (y >= scroll.height) {
-        scroll.scrollBy(y - scroll.height + 1)
-      }
-      if (y < 0) {
-        scroll.scrollBy(y)
-        if (isDeepEqual(flat()[0].value, selected()?.value)) {
-          scroll.scrollTo(0)
-        }
-      }
+      scroll.scrollBy(y - Math.floor(scroll.height / 2))
+    } else if (y >= scroll.height) {
+      scroll.scrollBy(y - scroll.height + 1)
+    } else if (y < 0) {
+      scroll.scrollBy(y)
+      if (store.selected === 0) scroll.scrollTo(0)
     }
   }
 
@@ -689,6 +739,54 @@ export function DialogSelect<T>(props: DialogSelectProps<T>) {
     />
   )
 
+  function OptionBox(row: {
+    option: DialogSelectOption<T>
+    index: number
+    category?: string
+  }) {
+    const active = createMemo(() => !props.locked && isDeepEqual(row.option.value, selected()?.value))
+    const current = createMemo(() => isDeepEqual(row.option.value, props.current))
+    return (
+      <box
+        flexDirection="column"
+        position="relative"
+        onMouseMove={() => {
+          if (props.locked || row.index === store.selected) return
+          moveTo(row.index)
+        }}
+        onMouseUp={() => {
+          if (props.locked) return
+          row.option.onSelect?.(dialog)
+          props.onSelect?.(row.option)
+        }}
+        onMouseDown={() => {
+          if (props.locked) return
+          moveTo(row.index)
+        }}
+      >
+        <DialogSelectRow
+          title={row.option.title}
+          titleView={row.option.titleView}
+          footer={
+            flatten() ? (row.option.searchFooter ?? row.option.category ?? row.option.footer) : row.option.footer
+          }
+          footerColor={row.option.footerColor}
+          footerOverhang={row.option.footerOverhang}
+          titleWidth={row.option.titleWidth}
+          truncateTitle={row.option.truncateTitle}
+          description={row.option.description !== row.category ? row.option.description : undefined}
+          active={active()}
+          current={current()}
+          activeBackground={row.option.bg}
+          activeColor={row.option.fg}
+          gutter={row.option.gutter}
+          margin={row.option.margin}
+        />
+        <DialogSelectDetails details={row.option.details} width={detailsWidth()} />
+      </box>
+    )
+  }
+
   return (
     <DialogLayout
       footerGap={props.footerGap}
@@ -770,70 +868,23 @@ export function DialogSelect<T>(props: DialogSelectProps<T>) {
             scrollAcceleration={scrollAcceleration()}
             ref={(r: ScrollBoxRenderable) => {
               scroll = r
-              r.verticalScrollBar.on("change", updateMoreBelow)
-              r.content.on("resize", updateMoreBelow)
-              r.viewport.on("resize", updateMoreBelow)
+              r.verticalScrollBar.on("change", updateViewport)
+              r.content.on("resize", updateViewport)
+              r.viewport.on("resize", updateViewport)
             }}
             maxHeight={height()}
           >
-            <For each={grouped()}>
-              {([category, options], index) => (
-                <>
-                  <Show when={category}>
-                    <DialogSelectCategory title={category} first={index() === 0} />
-                  </Show>
-                  <For each={options}>
-                    {(option) => {
-                      const active = createMemo(() => !props.locked && isDeepEqual(option.value, selected()?.value))
-                      const current = createMemo(() => isDeepEqual(option.value, props.current))
-                      return (
-                        <box
-                          flexDirection="column"
-                          position="relative"
-                          onMouseMove={() => {
-                            if (props.locked) return
-                            const index = flat().findIndex((x) => isDeepEqual(x.value, option.value))
-                            if (index === -1 || index === store.selected) return
-                            moveTo(index)
-                          }}
-                          onMouseUp={() => {
-                            if (props.locked) return
-                            option.onSelect?.(dialog)
-                            props.onSelect?.(option)
-                          }}
-                          onMouseDown={() => {
-                            if (props.locked) return
-                            const index = flat().findIndex((x) => isDeepEqual(x.value, option.value))
-                            if (index === -1) return
-                            moveTo(index)
-                          }}
-                        >
-                          <DialogSelectRow
-                            title={option.title}
-                            titleView={option.titleView}
-                            footer={
-                              flatten() ? (option.searchFooter ?? option.category ?? option.footer) : option.footer
-                            }
-                            footerColor={option.footerColor}
-                            footerOverhang={option.footerOverhang}
-                            titleWidth={option.titleWidth}
-                            truncateTitle={option.truncateTitle}
-                            description={option.description !== category ? option.description : undefined}
-                            active={active()}
-                            current={current()}
-                            activeBackground={option.bg}
-                            activeColor={option.fg}
-                            gutter={option.gutter}
-                            margin={option.margin}
-                          />
-                          <DialogSelectDetails details={option.details} width={detailsWidth()} />
-                        </box>
-                      )
-                    }}
-                  </For>
-                </>
-              )}
+            <box height={topSpacer()} flexShrink={0} />
+            <For each={windowRows()}>
+              {(row) =>
+                row.kind === "category" ? (
+                  <DialogSelectCategory title={row.title} first={row.first} />
+                ) : (
+                  <OptionBox option={row.option} index={row.index} category={row.category} />
+                )
+              }
             </For>
+            <box height={bottomSpacer()} flexShrink={0} />
           </scrollbox>
           <Show when={ellipsis()}>
             <box paddingLeft={DIALOG_LIST_INSET} flexShrink={0}>
