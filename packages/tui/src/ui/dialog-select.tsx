@@ -2,7 +2,7 @@ import { CliRenderEvents, InputRenderable, RGBA, ScrollBoxRenderable, TextAttrib
 import { Keymap, type KeymapCommand } from "../context/keymap"
 import { useTheme } from "../context/theme"
 import { entries, filter, flatMap, groupBy, pipe } from "remeda"
-import { batch, createEffect, createMemo, For, Show, type JSX, on, onCleanup, onMount } from "solid-js"
+import { batch, createEffect, createMemo, createSignal, For, Show, type JSX, on, onCleanup, onMount } from "solid-js"
 import { createStore } from "solid-js/store"
 import { useRenderer } from "@opentui/solid"
 import { useTerminalDimensions } from "../util/terminal-dimensions"
@@ -108,9 +108,9 @@ export interface DialogSelectOption<T = any> {
   searchText?: string
   /** Replaces the description while the list is searched. */
   searchDescription?: string
-  searchFooter?: JSX.Element | string
+  searchFooter?: JSX.Element | string | (() => JSX.Element)
   details?: string[]
-  footer?: JSX.Element | string
+  footer?: JSX.Element | string | (() => JSX.Element)
   footerColor?: RGBA
   /** Cells the footer extends into the row's right padding, e.g. 2 for a `DialogSelectChoice` so its value lines up with plain footers. */
   footerOverhang?: number
@@ -134,6 +134,7 @@ export interface DialogSelectOption<T = any> {
 }
 
 const DEFAULT_TITLE_WIDTH = 61
+const OVERSCAN = 12
 
 export function dialogSelectContentWidth(dialogWidth: number) {
   // Scroll padding, row padding, the gutter, title padding, and the separating gap.
@@ -276,13 +277,14 @@ export function DialogSelect<T>(props: DialogSelectProps<T>) {
     )
   })
 
-  const rows = createMemo(() => {
-    const headers = grouped().reduce((acc, [category], i) => {
-      if (!category) return acc
-      return acc + (i > 0 ? 2 : 1)
-    }, 0)
-    return flat().reduce((acc, option) => acc + 1 + (option.details?.length ?? 0), headers)
+  const bottoms = createMemo(() => {
+    let bottom = 0
+    return listed().map((entry, index) => {
+      if ("header" in entry) return (bottom += index > 0 ? 2 : 1)
+      return (bottom += 1 + (entry.details?.length ?? 0))
+    })
   })
+  const rows = createMemo(() => bottoms().at(-1) ?? 0)
 
   const dimensions = useTerminalDimensions()
   const limit = createMemo(() => Math.floor(dimensions().height / 2) - 6)
@@ -292,6 +294,26 @@ export function DialogSelect<T>(props: DialogSelectProps<T>) {
     dialogSelectContentWidth(Math.min(dialogWidth(dialog.size), dimensions().width)),
   )
   const height = createMemo(() => Math.min(rows(), limit()))
+
+  const [scrollTop, setScrollTop] = createSignal(0)
+  const holdsElement = createMemo(() =>
+    flat().some((option) =>
+      [option.titleView, option.footer, option.searchFooter, option.margin].some((view) => typeof view === "object"),
+    ),
+  )
+  const mounted = createMemo(() => {
+    if (holdsElement()) return { entries: listed(), above: 0, below: 0 }
+    const visible = Math.max(0, height())
+    const top = Math.max(0, Math.min(scrollTop(), rows() - visible))
+    const start = bottoms().findIndex((bottom) => bottom > top - OVERSCAN)
+    const last = bottoms().findIndex((bottom) => bottom >= top + visible + OVERSCAN)
+    const end = last === -1 ? listed().length : last + 1
+    return {
+      entries: listed().slice(start, end),
+      above: bottoms()[start - 1] ?? 0,
+      below: rows() - (bottoms()[end - 1] ?? 0),
+    }
+  })
 
   const selected = createMemo(() => flat()[store.selected])
   const optionDescription = (option: DialogSelectOption<T>) =>
@@ -494,21 +516,9 @@ export function DialogSelect<T>(props: DialogSelectProps<T>) {
 
   function scrollToSelection(center: boolean) {
     if (!scroll) return
-    let remaining = store.selected
-    let index = 0
-    // Locate the row by position because a unique renderable ID cannot currently be ensured.
-    for (const [category, options] of grouped()) {
-      if (category) index++
-      if (remaining < options.length) {
-        index += remaining
-        break
-      }
-      index += options.length
-      remaining -= options.length
-    }
-    const target = scroll.getChildren()[index]
-    if (!target) return
-    const y = target.y - scroll.y
+    const option = selected()
+    if (!option) return
+    const y = (bottoms()[listed().indexOf(option) - 1] ?? 0) - scroll.scrollTop
     if (center) {
       const centerOffset = Math.floor(scroll.height / 2)
       scroll.scrollBy(y - centerOffset)
@@ -832,10 +842,14 @@ export function DialogSelect<T>(props: DialogSelectProps<T>) {
             scrollAcceleration={scrollAcceleration()}
             ref={(r: ScrollBoxRenderable) => {
               scroll = r
+              setScrollTop(r.scrollTop)
+              r.verticalScrollBar.on("change", (event) => setScrollTop(event.position))
             }}
             maxHeight={height()}
+            paddingTop={mounted().above}
+            paddingBottom={mounted().below}
           >
-            <For each={listed()}>
+            <For each={mounted().entries}>
               {(entry) => {
                 if ("header" in entry)
                   return <DialogSelectCategory title={entry.header} first={listed()[0] === entry} />
@@ -940,7 +954,7 @@ function DialogSelectRow(props: {
   description?: string
   active: boolean
   current: boolean
-  footer?: JSX.Element | string
+  footer?: JSX.Element | string | (() => JSX.Element)
   footerColor?: RGBA
   footerOverhang?: number
   titleWidth?: number

@@ -19,6 +19,10 @@ import { emptyThemeSource, tmpdir } from "../../fixture/fixture"
 import { TestTuiContexts } from "../../fixture/tui-environment"
 import { createTuiResolvedConfig } from "../../fixture/tui-runtime"
 
+function findScrollBox(node: Renderable): ScrollBoxRenderable | undefined {
+  return node instanceof ScrollBoxRenderable ? node : node.getChildren().map(findScrollBox).find(Boolean)
+}
+
 async function renderSelect(
   root: string,
   options: DialogSelectOption<string>[],
@@ -669,9 +673,7 @@ test("keeps rows mounted while the filter changes", async () => {
   )
 
   try {
-    const find = (node: Renderable): ScrollBoxRenderable | undefined =>
-      node instanceof ScrollBoxRenderable ? node : node.getChildren().map(find).find(Boolean)
-    const children = () => find(select.app.renderer.root)?.getChildren() ?? []
+    const children = () => findScrollBox(select.app.renderer.root)?.getChildren() ?? []
     await select.app.waitForFrame((frame) => frame.includes("beta one"))
     // The category headers come first in each group: A, alpha one, alpha two, B, beta one.
     const rows = [children()[1], children()[2], children()[4]]
@@ -692,6 +694,97 @@ test("keeps rows mounted while the filter changes", async () => {
     // The row that stayed listed is kept when the list goes back to its groups.
     expect(children()).toHaveLength(5)
     expect(children()[2] === rows[1]).toBe(true)
+  } finally {
+    select.app.renderer.destroy()
+  }
+})
+
+test("mounts only the rows near the viewport of a long list", async () => {
+  await using tmp = await tmpdir()
+  const options = Array.from({ length: 400 }, (_, index) => ({
+    title: `Item ${index}.`,
+    value: `item-${index}`,
+    category: `Group ${Math.floor(index / 100)}`,
+  }))
+  const select = await mountSelect(tmp.path, options, "item-250")
+
+  try {
+    const scroll = () => findScrollBox(select.app.renderer.root)!
+    const expectWindow = () => {
+      expect(scroll().getChildrenCount()).toBeGreaterThan(0)
+      expect(scroll().getChildrenCount()).toBeLessThan(50)
+      expect(scroll().scrollHeight).toBe(407)
+    }
+    await select.app.waitForFrame((frame) => frame.includes("Item 250."))
+    expectWindow()
+
+    select.app.mockInput.pressArrow("down")
+    select.app.mockInput.pressEnter()
+    await select.app.waitFor(() => select.selected.length === 1)
+    expect(select.selected).toEqual(["item-251"])
+
+    select.app.mockInput.pressKey("END")
+    await select.app.waitForFrame((frame) => frame.includes("Item 399.") && !frame.includes("Item 250."))
+    expectWindow()
+
+    select.app.mockInput.pressArrow("down")
+    await select.app.waitForFrame((frame) => frame.includes("Group 0") && frame.includes("Item 0."))
+    expectWindow()
+
+    scroll().scrollTo(100)
+    await select.app.waitForFrame(
+      (frame) => frame.includes("Item 99.") && frame.includes("Group 1") && frame.includes("Item 100."),
+    )
+    expectWindow()
+
+    select.app.mockInput.pressKey("END")
+    await select.app.waitForFrame((frame) => frame.includes("Item 399."))
+    await select.app.mockInput.typeText("zzz")
+    await select.app.waitForFrame((frame) => frame.includes("No results found"))
+    for (let i = 0; i < "zzz".length; i++) select.app.mockInput.pressBackspace()
+    await select.app.waitForFrame((frame) => frame.includes("Item 250."))
+
+    select.app.mockInput.pressKey("END")
+    await select.app.waitForFrame((frame) => frame.includes("Item 399."))
+    select.replaceOptions(options.slice(0, 100))
+    await select.app.waitForFrame((frame) => frame.includes("Item 99."))
+    expect(scroll().scrollHeight).toBe(101)
+  } finally {
+    select.app.renderer.destroy()
+  }
+})
+
+test("shows a row element again after a long list scrolls away and back", async () => {
+  await using tmp = await tmpdir()
+  const select = await mountSelect(
+    tmp.path,
+    Array.from({ length: 100 }, (_, index) => ({
+      title: `Item ${index}.`,
+      value: `item-${index}`,
+      footer: index === 0 ? <span>ready-made</span> : undefined,
+    })),
+  )
+
+  try {
+    await select.app.waitForFrame((frame) => frame.includes("ready-made"))
+    select.app.mockInput.pressKey("END")
+    await select.app.waitForFrame((frame) => frame.includes("Item 99.") && !frame.includes("ready-made"))
+    select.app.mockInput.pressKey("HOME")
+    await select.app.waitForFrame((frame) => frame.includes("ready-made"))
+
+    select.replaceOptions(
+      Array.from({ length: 100 }, (_, index) => ({
+        title: `Item ${index}.`,
+        value: `item-${index}`,
+        footer: index === 0 ? () => <span>made on demand</span> : undefined,
+      })),
+    )
+    await select.app.waitForFrame((frame) => frame.includes("made on demand"))
+    expect(findScrollBox(select.app.renderer.root)!.getChildrenCount()).toBeLessThan(50)
+    select.app.mockInput.pressKey("END")
+    await select.app.waitForFrame((frame) => frame.includes("Item 99.") && !frame.includes("made on demand"))
+    select.app.mockInput.pressKey("HOME")
+    await select.app.waitForFrame((frame) => frame.includes("made on demand"))
   } finally {
     select.app.renderer.destroy()
   }
