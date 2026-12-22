@@ -1,0 +1,40 @@
+
+
+
+
+
+
+
+
+
+
+
+                                  Search models                                    esc
+
+                                  Gemini 3.6 Flash
+                                  Kimi K3
+                                  GPT-5.6 Luna
+                                  GPT-5.6 Terra
+                                  Grok 4.5
+                                  Claude Sonnet 5
+                                  Claude Fable 5
+                       ┃      ┃   MiniMax-M3
+                       ┃  Ask     Claude Opus 4.8
+                       ┃          Gemini 3.5 Flash
+                       ┃  Buil    DeepSeek V4 Pro
+                       ╹▀▀▀▀▀▀    GPT-5.5                                                 ▀▀▀▀▀▀▀▀
+                       ~/work     GPT-5.5 Pro                                             commands
+                                  Claude Opus 4.7
+
+
+                                  connect integration ctrl+a           favorite ctrl+f
+
+
+
+
+
+
+
+
+                                                                                                      0.0.0-detached-9
+

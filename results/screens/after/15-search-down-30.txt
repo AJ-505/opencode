@@ -1,0 +1,40 @@
+
+
+
+
+
+
+
+
+
+
+
+                                  qwen                                             esc
+
+                                  Qwen3.6 Plus Kilo Gateway
+                                  Qwen3.6 Plus OpenCode
+                                  Qwen3.7 Plus OpenCode Go
+                                  Qwen3.8 Flash OpenRouter
+                                  Qwen3.6 Flash OpenRouter
+                                  Qwen3.8 Flash OpenCode
+                                  Qwen3.8 Flash OpenCode Go
+                       ┃      ┃   Qwen3 30B A3B Kilo Gateway
+                       ┃  Ask     Qwen3.6 Flash Kilo Gateway
+                       ┃          Qwen3 30B A3B OpenRouter
+                       ┃  Buil    Qwen3.7 Flash Kilo Gateway
+                       ╹▀▀▀▀▀▀    Qwen3.7 Flash OpenRouter                                ▀▀▀▀▀▀▀▀
+                       ~/work     Qwen3.5-Flash OpenRouter                                commands
+                                  Qwen4 35B-A3B OpenRouter
+
+
+                                  connect integration ctrl+a           favorite ctrl+f
+
+
+
+
+
+
+
+
+                                                                                                     0.0.0-detached-10
+

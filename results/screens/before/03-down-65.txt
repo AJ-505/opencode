@@ -1,0 +1,40 @@
+
+
+
+
+
+
+
+
+
+
+
+                                  Search models                                    esc
+
+                                  Claude Fable 5.2
+                                  Muse Ember 1.0
+                                  Hy4
+                                  Kimi K3.1 Pro
+                                  MiniMax M3.1 Flash
+                                  Nemotron 3.5 Super VL
+                                  Gemini 4 Argon
+                       ┃      ┃   Muse Wonder
+                       ┃  Ask     Claude Haiku 5.5
+                       ┃          Mistral Large 4
+                       ┃  Buil    GPT-6.1 Sol
+                       ╹▀▀▀▀▀▀    Claude Sonnet 5.5                                       ▀▀▀▀▀▀▀▀
+                       ~/work     Claude Opus 5.5                                         commands
+                                  GPT-6 Sol
+
+
+                                  connect integration ctrl+a           favorite ctrl+f
+
+
+
+
+
+
+
+
+                                                                                                      0.0.0-detached-9
+

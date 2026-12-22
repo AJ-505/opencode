@@ -1,0 +1,40 @@
+
+
+
+
+
+
+
+
+
+
+
+                                  Search models                                    esc
+
+                                  Favorites
+                                  Kimi K3 OpenCode Go                                *
+                                  Llama 4 Scout OpenRouter                           *
+                                  GPT-5.5 OpenRouter                                 *
+                                  Cydonia 24B V4.1 OpenRouter                        *
+
+                                  Recent
+                       ┃      ┃ ▪ ByteDance Seed: Seed 2.1 Turbo Kilo Gateway
+                       ┃  Ask     inclusionAI: Ling 3.0 Flash Fin Kilo Gateway
+                       ┃          Kimi K2.7 Code Kilo Gateway
+                       ┃  Buil    GPT-6 Astra Kilo Gateway
+                       ╹▀▀▀▀▀▀    ScaleDown: Extract-1 Kilo Gateway                       ▀▀▀▀▀▀▀▀
+                       ~/work     Z.ai: GLM 5.3 Prime Kilo Gateway                        commands
+                                  GPT-5.6 Sol OpenAI
+
+
+                                  connect integration ctrl+a           favorite ctrl+f
+
+
+
+
+
+
+
+
+                                                                                                      0.0.0-detached-9
+

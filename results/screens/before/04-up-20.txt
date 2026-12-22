@@ -1,0 +1,40 @@
+
+
+
+
+
+
+
+
+
+
+
+                                  Search models                                    esc
+
+                                  MiniMax-M3
+                                  DeepSeek V4 Pro
+
+                                  OpenCode
+                                  Claude Opus 5.6
+                                  Claude Sonnet 5.6
+                                  Kimi K3.1 Pro Fast
+                       ┃      ┃   GLM-5.3 Fast
+                       ┃  Ask     Gemini Helium
+                       ┃          Muse Ember 1.1
+                       ┃  Buil    DeepSeek V4.1 Flash 1214 Fast
+                       ╹▀▀▀▀▀▀    DeepSeek V4.1 Flash 1214                                ▀▀▀▀▀▀▀▀
+                       ~/work     GPT-6.3 Astra                                           commands
+                                  DeepSeek V4.1 Flash 1214 Ultra Fast
+
+
+                                  connect integration ctrl+a           favorite ctrl+f
+
+
+
+
+
+
+
+
+                                                                                                      0.0.0-detached-9
+

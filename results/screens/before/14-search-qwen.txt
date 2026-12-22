@@ -1,0 +1,40 @@
+
+
+
+
+
+
+
+
+
+
+
+                                  qwen                                             esc
+
+                              ┃   Qwen4 35B-A3B Nvidia
+                                  Qwen3 32B OpenRouter
+                                  Qwen Plus Kilo Gateway
+                                  Qwen Plus OpenRouter
+                                  Qwen4 Max OpenCode Go
+                                  Qwen3 14B OpenRouter
+                                  Qwen4 Max OpenRouter
+                       ┃          Qwen3 32B Kilo Gateway
+                       ┃  Ask     Qwen3.5 9B OpenRouter
+                       ┃          Qwen3.7 Max Kilo Gateway
+                       ┃  Buil    Qwen3.8 27B Kilo Gateway
+                       ╹▀▀▀▀▀▀    Qwen3.5 27B Kilo Gateway                                ▀▀▀▀▀▀▀▀
+                       ~/work     Qwen3.5 27B OpenRouter                                  commands
+                                  Qwen3.8 Max OpenCode Go
+
+
+                                  connect integration ctrl+a           favorite ctrl+f
+
+
+
+
+
+
+
+
+                                                                                                      0.0.0-detached-9
+

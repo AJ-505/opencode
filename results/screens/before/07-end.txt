@@ -1,0 +1,40 @@
+
+
+
+
+
+
+
+
+
+
+
+                                  Search models                                    esc
+
+                                  Qwen Plus
+                                  MythoMax L2 13B
+
+                                  Free
+                                  DeepSeek V4.1 Flash 1214 Free
+                                  Muse Ember 1.1 Free
+                                  SubQ Savant 1.4 Free
+                       ┃          Flint 1.1 Free
+                       ┃  Ask     Hy4 flash Free
+                       ┃          Iceman Free
+                       ┃  Buil    Nemotron 3.5 Super VL Free
+                       ╹▀▀▀▀▀▀    MiMo-V2.6-Flash Free                                    ▀▀▀▀▀▀▀▀
+                       ~/work     Nemotron 3.5 Lightning Free                             commands
+                              ┃   Big Pickle
+
+
+                                  connect integration ctrl+a           favorite ctrl+f
+
+
+
+
+
+
+
+
+                                                                                                      0.0.0-detached-9
+

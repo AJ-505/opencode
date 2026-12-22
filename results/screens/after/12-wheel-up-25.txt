@@ -1,0 +1,40 @@
+
+
+
+
+
+
+
+
+
+
+
+                                  Search models                                    esc
+
+                                  MiniMax-M3
+                                  Claude Opus 4.8
+                                  Gemini 3.5 Flash
+                                  DeepSeek V4 Pro
+                                  GPT-5.5
+                                  GPT-5.5 Pro
+                                  Claude Opus 4.7
+                       ┃          Grok Build 0.1
+                       ┃  Ask     Qwen3.6 Plus
+                       ┃          MiniMax-M2.7
+                       ┃  Buil    GPT-5.4 Nano
+                       ╹▀▀▀▀▀▀    GPT-5.4 Mini                                            ▀▀▀▀▀▀▀▀
+                       ~/work     GPT-5.4 Pro                                             commands
+                                  GPT-5.4
+
+
+                                  connect integration ctrl+a         unfavorite ctrl+f
+
+
+
+
+
+
+
+
+                                                                                                     0.0.0-detached-10
+

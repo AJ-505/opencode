@@ -1,0 +1,40 @@
+
+
+
+
+
+
+
+
+
+
+
+                                  Search models                                    esc
+
+                                  Recursive: Flint Latest (free)
+                                  Recursive: Flint 1.1 (free)
+                                  Recursive: Flint v1.1
+                                  ScaleDown: Toolcall
+                                  ScaleDown: Toolcall (free)
+                                  Reflection: Beam 1.0 Contributor
+                                  Particle AI: Particle-1 (free)
+                       ┃          LiquidAI: LFM3-1.7B (free)
+                       ┃  Ask     NVIDIA: Nemotron 3.5 Super VL (free)
+                       ┃          Glyph Cluster
+                       ┃  Buil    NVIDIA: Nemotron 3.5 Lightning (free)
+                       ╹▀▀▀▀▀▀    NVIDIA: Nemotron 3 Ultra (free)                         ▀▀▀▀▀▀▀▀
+                       ~/work     NVIDIA: Nemotron 3 Nano Omni (free)                     commands
+                                  Pareto Code Router
+
+
+                                  connect integration ctrl+a         unfavorite ctrl+f
+
+
+
+
+
+
+
+
+                                                                                                     0.0.0-detached-10
+

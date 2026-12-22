@@ -1,0 +1,40 @@
+
+
+
+
+
+
+
+
+
+
+
+                                  Select variant                                   esc
+
+                              ┃ ▪ Default
+                                  none
+                                  low
+                                  medium
+                                  high
+                                  xhigh
+                                  max
+                       ┃
+                       ┃  Ask anything… "What is the tech stack of this project?"
+                       ┃
+                       ┃  Build · GPT-6 Luna OpenCode Go
+                       ╹▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀
+                       ~/work                                    shift+tab agents  ctrl+p commands
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                                     0.0.0-detached-10
+
