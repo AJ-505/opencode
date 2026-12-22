@@ -91,7 +91,7 @@ function DialogConnectedModels(props: {
     local.model.favorite().some((item) => item.providerID === value.providerID && item.modelID === value.modelID)
   // Under new designs the detail row shows the price, so the trailing slot only marks favorites.
   const trailing = (model: ModelInfo, favorite: boolean) => {
-    if (newDesigns()) return favorite ? <FavoriteMarker /> : undefined
+    if (newDesigns()) return favorite ? () => <FavoriteMarker /> : undefined
     return isFreeModel(model) ? "Free" : undefined
   }
   // OpenCode's own free models get their own group at the end of the list instead of joining "OpenCode".
