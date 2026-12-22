@@ -1020,7 +1020,9 @@ function DialogSelectRow(props: {
       </text>
       <Show when={props.footer}>
         <box flexShrink={0} marginRight={props.footerOverhang ? -props.footerOverhang : undefined}>
-          <text fg={props.active || !props.footerColor ? secondary() : props.footerColor}>{props.footer}</text>
+          <text fg={props.active || !props.footerColor ? secondary() : props.footerColor}>
+            {typeof props.footer === "function" ? props.footer() : props.footer}
+          </text>
         </box>
       </Show>
     </box>

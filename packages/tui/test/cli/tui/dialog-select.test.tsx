@@ -95,7 +95,7 @@ async function renderSelect(
 
 async function mountSelect<T>(
   root: string,
-  initial: DialogSelectOption<T>[],
+  initial: DialogSelectOption<T>[] | (() => DialogSelectOption<T>[]),
   current?: T,
   focusCurrent?: boolean,
   select?: Pick<
@@ -128,7 +128,7 @@ async function mountSelect<T>(
   let replaceCurrent!: (value: T | undefined) => void
 
   function Harness() {
-    const [options, setOptions] = createSignal(initial)
+    const [options, setOptions] = createSignal(typeof initial === "function" ? initial() : initial)
     replaceOptions = setOptions
     const [value, setCurrent] = createSignal(current)
     replaceCurrent = (value) => setCurrent(() => value)
@@ -756,8 +756,7 @@ test("mounts only the rows near the viewport of a long list", async () => {
 
 test("shows a row element again after a long list scrolls away and back", async () => {
   await using tmp = await tmpdir()
-  const select = await mountSelect(
-    tmp.path,
+  const select = await mountSelect(tmp.path, () =>
     Array.from({ length: 100 }, (_, index) => ({
       title: `Item ${index}.`,
       value: `item-${index}`,
