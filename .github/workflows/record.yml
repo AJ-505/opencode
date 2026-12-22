@@ -1,0 +1,50 @@
+name: model-dialog-recording
+on:
+  push:
+    branches: [bench/model-dialog-timing]
+    paths: [recording/*.py, .github/workflows/record.yml]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  record:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - name: Get the two existing builds
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for pair in before:17539758694:507f1e3d0b7feae3d27d61f08f4d2632999a17d276890315401904f35581ea81 after:17540686655:f6b0f79f06b64fbfbe8670e24052fac577a130c491a5ddafe29d1f53e664fcfc; do
+            IFS=: read -r label id sum <<< "$pair"
+            mkdir -p "$RUNNER_TEMP/zip-$label" "$RUNNER_TEMP/bin"
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "$RUNNER_TEMP/$label.zip"
+            unzip -q -o "$RUNNER_TEMP/$label.zip" -d "$RUNNER_TEMP/zip-$label" || true
+            file=$(find "$RUNNER_TEMP/zip-$label" -type f -name opencode | head -1)
+            echo "$label $(sha256sum "$file")"
+            echo "$sum  $file" | sha256sum -c -
+            install -m 755 "$file" "$RUNNER_TEMP/bin/$label"
+          done
+      - name: Prepare
+        run: |
+          sudo apt-get install -y -q tmux gifsicle python3-pil fonts-dejavu-core > /dev/null || (sudo apt-get update -q > /dev/null && sudo apt-get install -y -q tmux gifsicle python3-pil fonts-dejavu-core > /dev/null)
+          curl -fsSL https://models.dev/api.json -o "$RUNNER_TEMP/catalogue.json"
+          sha256sum "$RUNNER_TEMP/catalogue.json"
+          nproc; free -m; grep -m1 'model name' /proc/cpuinfo
+      - name: Record
+        run: |
+          python3 recording/capture.py "$RUNNER_TEMP" 0
+          python3 recording/render.py "$RUNNER_TEMP/out"
+          cd "$RUNNER_TEMP/out"
+          gifsicle -O3 raw.gif -o model-dialog.gif
+          rm raw.gif
+          ls -l
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: recording
+          path: ${{ runner.temp }}/out
+          retention-days: 14
