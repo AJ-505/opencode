@@ -250,13 +250,45 @@ def walk(label):
     stop()
 
 
+def list_rows(text):
+    lines = text.splitlines()
+    foot = next((index for index, line in enumerate(lines) if shown(line)), 0)
+    return sum(1 for line in lines[max(0, foot - 16):foot - 1] if line[34:86].strip())
+
+
+def moving(label):
+    start(label)
+    time.sleep(20)
+    open_dialog()
+    settled()
+    wheel_event = "\x1b[<65;60;20M"
+    moves = {
+        "wheel": lambda: key("-l", wheel_event * 5),
+        "page_down": lambda: key("PageDown"),
+        "end_home": lambda: key("End" if time.monotonic_ns() // 100000000 % 2 else "Home"),
+    }
+    for name, move in moves.items():
+        seen = []
+        for _ in range(60):
+            move()
+            for _ in range(4):
+                seen.append(list_rows(pane()))
+        print(f"MOVING {label} {name}: screens={len(seen)} fewest_rows={min(seen)} most_rows={max(seen)}", flush=True)
+        (OUT / f"moving-{label}-{name}.json").write_text(json.dumps(seen))
+    stop()
+
+
+def without_build(text):
+    return [line for line in text.splitlines() if "0.0.0-det" not in line]
+
+
 def compare_screens():
     folder = OUT / "screens"
     report = []
     for file in sorted((folder / "after").glob("*.txt")):
         for kind in (".txt", ".ansi"):
             pair = [(folder / label / file.name).with_suffix(kind) for label in LABELS]
-            same = pair[0].exists() and pair[0].read_text() == pair[1].read_text()
+            same = pair[0].exists() and without_build(pair[0].read_text()) == without_build(pair[1].read_text())
             report.append(f"{file.stem}{kind}: {'same' if same else 'DIFFERENT'}")
     print("\n".join(report), flush=True)
     (folder / "compare.log").write_text("\n".join(report))
@@ -308,6 +340,7 @@ counts("after the timing")
 for label in LABELS:
     try:
         walk(label)
+        moving(label)
     except TimeoutError as error:
         print(f"WALK {label} stopped: {error}", flush=True)
         stop()
