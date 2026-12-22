@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
           persist-credentials: false
-      - run: google-chrome --headless=new --no-sandbox --hide-scrollbars --window-size=1600,900 --force-device-scale-factor=2 --virtual-time-budget=8000 --screenshot=card.png "file://$PWD/card/card.html"
+      - run: google-chrome --headless=new --no-sandbox --hide-scrollbars --window-size=1600,800 --force-device-scale-factor=2 --virtual-time-budget=8000 --screenshot=card.png "file://$PWD/card/card.html"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: card

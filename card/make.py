@@ -2,7 +2,7 @@ import html, re, sys
 from pathlib import Path
 
 FRAMES = Path(sys.argv[1])
-ROWS, COLUMNS = slice(9, 33), (20, 104)
+ROWS, COLUMNS = slice(9, 33), (22, 102)
 
 
 def cells(line):
@@ -51,18 +51,18 @@ def screen(path):
 PAGE = """<!doctype html><meta charset="utf-8"><title>opencode model dialog, before and after</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter+Tight:wght@400;500;600&display=block">
 <style>
-*{box-sizing:border-box}body{margin:0;width:1600px;height:900px;background:#00091a;color:#fff;font-family:"Inter Tight",sans-serif;padding:20px;display:grid;grid-template:1fr 44px/1fr 1fr;gap:12px}
+*{box-sizing:border-box}body{margin:0;width:1600px;height:800px;background:#00091a;color:#fff;font-family:"Inter Tight",sans-serif;padding:20px;display:grid;grid-template:minmax(0,1fr) 44px/minmax(0,1fr) minmax(0,1fr);gap:12px}
 section{border-radius:10px;padding:34px 32px 32px;display:flex;flex-direction:column;justify-content:space-between}
 .before{background:#e9edf2;color:#00091a}.after{background:#1666b8}
 header{display:flex;justify-content:space-between;align-items:flex-end}
 h2{margin:0;font-size:30px;font-weight:500;letter-spacing:-.6px}p{margin:8px 0 0;font-size:18px;opacity:.72}
 strong{font:400 96px/0.8 "JetBrains Mono",monospace;letter-spacing:-7px;white-space:nowrap}strong small{font-size:36px;letter-spacing:-1px;margin-left:16px}
-.term{background:#030303;border-radius:8px;padding:16px 14px;overflow:hidden;font:14px/20px "JetBrains Mono",monospace;font-variant-ligatures:none;color:#fff}
-.term div{white-space:pre;height:20px;width:706px;overflow:hidden}.term span{display:inline-block;height:20px;vertical-align:top}
+.term{background:#030303;border-radius:8px;padding:16px 18px;overflow:hidden;font:14px/20px "JetBrains Mono",monospace;font-variant-ligatures:none;color:#fff}
+.term div{white-space:pre;height:20px;width:672px;overflow:hidden}.term span{display:inline-block;height:20px;vertical-align:top}
 footer{grid-column:1/3;display:flex;justify-content:space-between;align-items:center;padding:0 12px;font-size:17px;color:#a9b8cc}
 </style>
 <section class="before"><header><div><h2>Before</h2><p>Still on the command menu</p></div><strong>287<small>ms</small></strong></header><div class="term">BEFORE</div></section>
 <section class="after"><header><div><h2>After</h2><p>The model list is open</p></div><strong>68<small>ms</small></strong></header><div class="term">AFTER</div></section>
-<footer><span>Both screens: 154 ms after Enter on /models, with 1,066 models</span><span>Large numbers: median time to open, 12 fresh starts per build on one GitHub runner</span></footer>"""
+<footer><span>Both screens: 154 ms after Enter on /models, 1,066 models, one start each</span><span>Large numbers: median time to open, 12 fresh starts per build on one GitHub runner</span></footer>"""
 
 Path(sys.argv[2]).write_text(PAGE.replace("BEFORE</div>", screen(FRAMES / "before/0154.ansi") + "</div>").replace("AFTER</div>", screen(FRAMES / "after/0154.ansi") + "</div>"))
