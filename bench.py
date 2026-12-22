@@ -256,6 +256,72 @@ def list_rows(text):
     return sum(1 for line in lines[max(0, foot - 16):foot - 1] if line[34:86].strip())
 
 
+RECENT = ["opencode-go/subq-savant-1.4-free", "kilo/z-ai/glm-5.3:free", "opencode-go/deepseek-v4.1-flash", "opencode/deepseek-v4.1-flash-free", "opencode-go/iceman-contributor-free", "opencode/glm-5.3-flash-free", "openrouter/minimax/minimax-m3.1-flash:free", "opencode/muse-spark-1.3-contributor-free"]
+
+
+def gaps(text, headings):
+    lines = text.splitlines()
+    foot = next((index for index, line in enumerate(lines) if shown(line)), 0)
+    rows = [line[34:86].strip() for line in lines[max(0, foot - 16):foot - 2]]
+    blank = [index for index, row in enumerate(rows) if not row]
+    wrong = [index for index in blank if index + 1 < len(rows) and rows[index + 1] not in headings]
+    return len(blank), len(wrong), len(rows) - 1 in blank
+
+
+def watch_gaps(label, headings):
+    start(label)
+    time.sleep(20)
+    open_dialog()
+    settled()
+    folder = OUT / "gaps" / label
+    folder.mkdir(parents=True, exist_ok=True)
+    moves = {
+        "wheel_down": lambda: key("-l", "\x1b[<65;60;20M" * 5),
+        "wheel_up": lambda: key("-l", "\x1b[<64;60;20M" * 5),
+        "page_down": lambda: key("PageDown"),
+        "end_home": lambda: key("End" if time.monotonic_ns() // 100000000 % 2 else "Home"),
+    }
+    for name, move in moves.items():
+        total, two, bad, bottom = 0, 0, 0, 0
+        for _ in range(100):
+            move()
+            for _ in range(4):
+                text = pane()
+                blank, wrong, last = gaps(text, headings)
+                total += 1
+                two += blank == 2
+                bottom += last
+                if blank == 2 and two == 1:
+                    (folder / f"{name}-two-gaps.txt").write_text(text)
+                if wrong:
+                    bad += 1
+                    (folder / f"{name}-wrong-{bad}.txt").write_text(text)
+        print(f"GAPS {label} {name}: screens={total} two_gaps={two} gap_on_last_row={bottom} blank_without_heading={bad}", flush=True)
+    stop()
+
+
+def frames(label):
+    boot = start(label)
+    time.sleep(20)
+    key("/models")
+    until(lambda text: "/models" in text, 30)
+    time.sleep(0.7)
+    folder = OUT / "frames" / label
+    folder.mkdir(parents=True, exist_ok=True)
+    began = time.monotonic()
+    key("Enter")
+    kept = []
+    while time.monotonic() - began < 0.7:
+        text = pane(True)
+        kept.append((round((time.monotonic() - began) * 1000), text))
+        time.sleep(0.005)
+    for moment, text in kept:
+        (folder / f"{moment:04d}.ansi").write_text(text)
+    opened = next((moment for moment, text in kept if shown(re.sub(r"\x1b\[[0-9;:]*m", "", text))), None)
+    print(f"FRAMES {label}: captures={len(kept)} first_frame_with_dialog={opened}", flush=True)
+    stop()
+
+
 def moving(label):
     start(label)
     time.sleep(20)
@@ -320,6 +386,18 @@ if models["before"] != models["after"] or len(models["before"]) < 500:
     raise SystemExit("the model lists are not usable")
 (OUT / "models.txt").write_text("\n".join(models["before"]))
 save_preferences(preferences(models["before"]))
+
+if ROUNDS == 0:
+    known = set(models["before"])
+    recent = [{"providerID": name.split("/", 1)[0], "modelID": name.split("/", 1)[1]} for name in RECENT if name in known]
+    headings = {provider["name"] for provider in json.loads((ROOT / "models.json").read_text()).values()} | {"Favorites", "Recent", "Free"}
+    print("HEADINGS", sorted(headings), flush=True)
+    for label in LABELS:
+        watch_gaps(label, headings)
+    save_preferences({"recent": recent, "favorite": [], "variant": {}})
+    for label in LABELS:
+        frames(label)
+    raise SystemExit(0)
 
 rows = []
 for number in range(1, ROUNDS + 1):
